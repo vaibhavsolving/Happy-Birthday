@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Khushi!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+        }
+        .font-pacifico {
+            font-family: 'Pacifico', cursive;
+        }
+        .note-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .game-canvas {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        .small-loader {
+            width: 16px;
+            height: 16px;
+            border-width: 2px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+        .ai-button {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            transition: all 0.2s ease;
+        }
+        .ai-button:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-4xl">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="font-pacifico text-5xl sm:text-6xl text-white" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">Happy Birthday Khushi!</h1>
+            <p class="text-red-50 mt-2 text-lg">Wishes, AI Poems, & a Loving Game</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Left Column: Notes -->
+            <div class="flex flex-col space-y-8">
+                <!-- Note Input Form -->
+                <div class="bg-white/75 p-6 rounded-2xl shadow-lg backdrop-filter backdrop-blur-md border border-white/20">
+                    <h2 class="font-pacifico text-3xl text-red-500 mb-4">Write a Loving Note</h2>
+                    <textarea id="note-input"
+                        placeholder="Share a happy memory or a wish..."
+                        class="w-full p-3 border-gray-300 border rounded-lg focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-200 resize-none"
+                        rows="4"></textarea>
+                    <div class="mt-4 flex justify-end">
+                        <button id="add-note-btn"
+                            class="flex items-center justify-center px-6 py-3 bg-red-500 text-white font-semibold rounded-lg shadow-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200">
+                            <span id="btn-text">Add Loving Note</span>
+                            <div id="loader" class="hidden loader ml-3"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notes List -->
+                <div id="notes-list" class="space-y-4">
+                     <div class="text-center py-10 px-4 note-card rounded-2xl">
+                        <h3 class="text-lg font-semibold text-gray-600">Your loving notes will appear here!</h3>
+                        <p class="text-gray-500 mt-1">Each one will have special AI features.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Game -->
+            <div class="bg-white/75 p-6 rounded-2xl shadow-lg backdrop-filter backdrop-blur-md border border-white/20">
+                <h2 class="font-pacifico text-3xl text-red-500 mb-4 text-center">Catch the Hearts!</h2>
+                <p class="text-center text-gray-600 mb-2">Move your mouse to catch the falling hearts.</p>
+                <canvas id="game-canvas" class="w-full h-96 rounded-lg game-canvas"></canvas>
+                <p class="text-center font-semibold text-xl mt-4 text-red-500">Score: <span id="score">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Modal -->
+    <div id="ai-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-title" class="text-2xl font-pacifico text-red-500"></h3>
+                <button id="modal-close-btn" class="text-gray-500 hover:text-gray-800">&times;</button>
+            </div>
+            <div id="modal-body" class="text-gray-600 whitespace-pre-wrap"></div>
+        </div>
+    </div>
+
+    <script>
+        const noteInput = document.getElementById('note-input');
+        const addNoteBtn = document.getElementById('add-note-btn');
+        const notesList = document.getElementById('notes-list');
+        const loader = document.getElementById('loader');
+        const btnText = document.getElementById('btn-text');
+        
+        const aiModal = document.getElementById('ai-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        // --- Gemini API Call ---
+        async function callGemini(prompt) {
+            const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+            const apiKey = ""; // API key is handled by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+                const result = await response.json();
+                if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                    return result.candidates[0].content.parts[0].text.trim();
+                }
+                return "Something magical is on its way, but got a little lost. Please try again!";
+            } catch (err) {
+                console.error("Gemini API Error:", err);
+                return "Our AI is busy celebrating and couldn't respond. Please try again in a moment.";
+            }
+        }
+
+        // --- Note Handling ---
+        addNoteBtn.addEventListener('click', async () => {
+            const noteText = noteInput.value.trim();
+            if (!noteText) return;
+
+            setLoading(true);
+            const quotePrompt = `You are a warm and loving friend. For the following birthday note, provide a short, beautiful, and loving one-sentence quote. Do not repeat the note's content. Just give the quote.\n\nNote: "${noteText}"`;
+            const quote = await callGemini(quotePrompt);
+            createNoteCard(noteText, quote);
+            noteInput.value = '';
+            setLoading(false);
+        });
+
+        function createNoteCard(noteText, quote) {
+            const noteId = `note-${Date.now()}`;
+            const noteCard = document.createElement('div');
+            noteCard.className = 'note-card p-5 rounded-2xl shadow-md';
+            noteCard.id = noteId;
+            noteCard.dataset.noteText = noteText;
+            
+            noteCard.innerHTML = `
+                <p class="whitespace-pre-wrap text-gray-700">${noteText}</p>
+                <p class="mt-4 pt-4 border-t border-red-200 text-red-500 italic">❤️ "${quote}"</p>
+                <div class="mt-4 pt-4 border-t border-red-200 flex items-center justify-end space-x-2">
+                    <button data-action="poem" class="ai-button p-2 rounded-full" title="✨ Write a Poem">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                    <button data-action="gift" class="ai-button p-2 rounded-full" title="✨ Suggest Gifts">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7.093v10.814a1 1 0 0 1-1.74.678L12 11.293l-6.26 7.292A1 1 0 0 1 4 17.907V7.093a1 1 0 0 1 1.74-.678L12 12.707l6.26-6.292A1 1 0 0 1 20 7.093z"/><path d="M12 22v-6.5"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h2"/><path d="M18 18h2a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-2"/></svg>
+                    </button>
+                    <button data-action="plan" class="ai-button p-2 rounded-full" title="✨ Plan an Outing">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+                    </button>
+                </div>
+            `;
+
+            if (notesList.children.length === 1 && notesList.children[0].textContent.includes('Your loving notes')) {
+                notesList.innerHTML = '';
+            }
+            notesList.prepend(noteCard);
+        }
+        
+        function setLoading(isLoading) {
+            addNoteBtn.disabled = isLoading;
+            loader.classList.toggle('hidden', !isLoading);
+            btnText.textContent = isLoading ? 'Adding...' : 'Add Loving Note';
+        }
+
+        // --- AI Feature Handling ---
+        notesList.addEventListener('click', async (e) => {
+            const button = e.target.closest('button[data-action]');
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const noteCard = button.closest('.note-card');
+            const noteText = noteCard.dataset.noteText;
+            
+            let prompt = '';
+            let title = '';
+
+            switch(action) {
+                case 'poem':
+                    prompt = `Based on this birthday note: "${noteText}", write a short, heartfelt, and personal 4-line birthday poem.`;
+                    title = 'A Little Poem For You';
+                    break;
+                case 'gift':
+                    prompt = `Based on the interests hinted at in this birthday note: "${noteText}", suggest 3 unique and thoughtful birthday gift ideas. Format them as a simple list with brief explanations.`;
+                    title = 'Gift Ideas';
+                    break;
+                case 'plan':
+                    prompt = `Based on this birthday note: "${noteText}", create a fun, simple plan for a birthday celebration. Suggest a theme, an activity, and a food idea. Keep it light and cheerful.`;
+                    title = 'A Fun Outing Plan';
+                    break;
+            }
+
+            if (!prompt) return;
+            
+            const originalContent = button.innerHTML;
+            button.innerHTML = '<div class="loader small-loader"></div>';
+            button.disabled = true;
+
+            const result = await callGemini(prompt);
+            openModal(title, result);
+
+            button.innerHTML = originalContent;
+            button.disabled = false;
+        });
+        
+        // --- Modal Handling ---
+        function openModal(title, content) {
+            modalTitle.textContent = title;
+            modalBody.textContent = content;
+            aiModal.classList.add('visible');
+        }
+
+        function closeModal() {
+            aiModal.classList.remove('visible');
+        }
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        aiModal.addEventListener('click', (e) => {
+            if (e.target === aiModal) {
+                closeModal();
+            }
+        });
+
+
+        // --- Catch the Hearts Game ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        
+        let score = 0;
+        let hearts = [];
+        let catcher = { x: 0, y: 0, width: 100, height: 20 };
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = 384; // h-96
+            catcher.x = canvas.width / 2 - catcher.width / 2;
+            catcher.y = canvas.height - 30;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        
+        function drawCatcher() {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.roundRect(catcher.x, catcher.y, catcher.width, catcher.height, [10, 10, 0, 0]);
+            ctx.fill();
+        }
+
+        function drawHeart(heart) {
+            ctx.fillStyle = '#f43f5e';
+            ctx.font = '24px sans-serif';
+            ctx.fillText('❤️', heart.x, heart.y);
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (Math.random() < 0.03) {
+                hearts.push({
+                    x: Math.random() * (canvas.width - 20),
+                    y: 0,
+                    speed: Math.random() * 2 + 1
+                });
+            }
+
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                let heart = hearts[i];
+                heart.y += heart.speed;
+                drawHeart(heart);
+                if (heart.y > catcher.y && heart.x > catcher.x && heart.x < catcher.x + catcher.width) {
+                    hearts.splice(i, 1);
+                    score++;
+                    scoreElement.textContent = score;
+                }
+                if (heart.y > canvas.height) {
+                    hearts.splice(i, 1);
+                }
+            }
+            drawCatcher();
+            requestAnimationFrame(gameLoop);
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            catcher.x = e.clientX - rect.left - catcher.width / 2;
+            if (catcher.x < 0) catcher.x = 0;
+            if (catcher.x + catcher.width > canvas.width) catcher.x = canvas.width - catcher.width;
+        });
+        
+        resizeCanvas();
+        gameLoop();
+    </script>
+</body>
+</html>
